@@ -1,0 +1,3 @@
+export default function ReviewPage() {
+  return <main className="mx-auto min-h-screen max-w-[960px] px-6 py-12"><a href="/" className="text-sm font-semibold text-[#28563d] underline">← Bảng học</a><p className="mt-10 text-xs font-bold uppercase tracking-widest text-[#365b45]">Ôn tập</p><h1 className="mt-3 font-serif text-4xl">Ôn lại để nhớ lâu</h1><p className="mt-4 max-w-xl leading-7 text-[#646b62]">Đăng nhập để xem các bài đã học, từ vựng đã lưu và câu trả lời cần luyện lại. Tiến độ cá nhân sẽ đồng bộ sau khi backend được kiểm thử.</p><a href="/account" className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-[#365b45] px-5 font-semibold text-white">Mở tài khoản</a></main>;
+}

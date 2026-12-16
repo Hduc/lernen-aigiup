@@ -1,0 +1,53 @@
+{
+  "collections": [
+    {
+      "name": "users",
+      "type": "auth",
+      "rules": {"list":"id = @request.auth.id","view":"id = @request.auth.id","create":"","update":"id = @request.auth.id","delete":"id = @request.auth.id"},
+      "fields": [{"name":"name","type":"text","max":120}]
+    },
+    {
+      "name": "progress",
+      "rules": {
+        "list":"user = @request.auth.id",
+        "view":"user = @request.auth.id",
+        "create":"@request.auth.id != \"\" && @request.body.user = @request.auth.id",
+        "update":"user = @request.auth.id && @request.body.user:changed = false",
+        "delete":"user = @request.auth.id"
+      },
+      "fields": [
+        {"name":"user","type":"relation","collection":"users","required":true,"cascadeDelete":true},
+        {"name":"lesson","type":"text","required":true,"max":160},
+        {"name":"status","type":"select","required":true,"values":["started","completed"],"maxSelect":1},
+        {"name":"score","type":"number","min":0,"max":100,"onlyInt":true},
+        {"name":"attempts","type":"number","min":0,"onlyInt":true}
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_progress_user_lesson ON progress (user, lesson)"]
+    },
+    {
+      "name": "vocabulary",
+      "rules": {"list":"@request.auth.verified = true || published = true","view":"@request.auth.verified = true || published = true","create":"@request.auth.verified = true && @request.auth.email = \"nghoangducit@gmail.com\"","update":"@request.auth.verified = true && @request.auth.email = \"nghoangducit@gmail.com\"","delete":"@request.auth.verified = true && @request.auth.email = \"nghoangducit@gmail.com\""},
+      "fields": [
+        {"name":"german","type":"text","required":true,"max":160},
+        {"name":"translation","type":"text","required":true,"max":300},
+        {"name":"example","type":"text","max":500},
+        {"name":"level","type":"select","required":true,"values":["A0","A1","A2","B1","B2"],"maxSelect":1},
+        {"name":"published","type":"bool"}
+      ],
+      "indexes": ["CREATE INDEX idx_vocabulary_level ON vocabulary (level)"]
+    },
+    {
+      "name": "lessons",
+      "rules": {"list":"published = true","view":"published = true","create":null,"update":null,"delete":null},
+      "fields": [
+        {"name":"slug","type":"text","required":true,"max":160},
+        {"name":"title","type":"text","required":true,"max":200},
+        {"name":"level","type":"select","required":true,"values":["A0","A1","A2","B1","B2"],"maxSelect":1},
+        {"name":"content","type":"editor","required":true},
+        {"name":"published","type":"bool"},
+        {"name":"position","type":"number","min":0,"onlyInt":true}
+      ],
+      "indexes": ["CREATE UNIQUE INDEX idx_lessons_slug ON lessons (slug)"]
+    }
+  ]
+}
