@@ -32,5 +32,8 @@ test("rejects malformed words and values outside the supported safe range", () =
 test("plain navigation links keep dark readable text; filled CTAs keep white text", async () => {
   const source = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(source, /a\[class\*="hover:bg-"\]:not\(\[class\*="bg-"\]\)\s*\{\s*color:\s*var\(--color-text\)/);
-  assert.match(source, /a\[class\*="bg-"\]\s*\{\s*color:\s*#fff !important/);
+  assert.match(source, /a\[class\*="bg-white"\]\s*\{\s*color:\s*var\(--color-text\) !important/);
+  assert.match(source, /a\[class\*="bg-"\]:not\(\[class\*="bg-white"\]\)\s*\{\s*color:\s*#fff !important/);
+  assert.match(source, /button\[class\*="bg-white"\]\s*\{\s*color:\s*var\(--color-text\) !important/);
+  assert.match(source, /button\[class\*="bg-"\]:not\(\[class\*="bg-white"\]\)\s*\{\s*color:\s*#fff !important/);
 });

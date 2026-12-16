@@ -22,10 +22,12 @@ html { background: var(--color-base); scroll-behavior: smooth; }
 body { margin: 0; color: var(--color-text); font-family: var(--font-body); font-size: 1rem; line-height: 1.5rem; }
 a { color: var(--color-link); text-underline-offset: 3px; }
 a[class*="hover:bg-"]:not([class*="bg-"]) { color: var(--color-text); }
-a[class*="bg-"] { color: #fff !important; }
+a[class*="bg-white"] { color: var(--color-text) !important; }
+a[class*="bg-"]:not([class*="bg-white"]) { color: #fff !important; }
 button, input { font: inherit; }
 button:not([class*="bg-"]):not([class*="border-"]) { color: var(--color-text); }
-button[class*="bg-"] { color: #fff !important; }
+button[class*="bg-white"] { color: var(--color-text) !important; }
+button[class*="bg-"]:not([class*="bg-white"]) { color: #fff !important; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
