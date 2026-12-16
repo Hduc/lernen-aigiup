@@ -56,7 +56,9 @@ export function numberToGermanParts(value: number): { text: string; kind: "hundr
     const rest = value % 100;
     return [
       ...(hundreds ? [{ text: `${hundreds === 1 ? "ein" : units[hundreds]}hundert`, kind: "hundreds" as const }] : []),
-      ...(rest ? [{ text: underHundred(rest), kind: "rest" as const }] : []),
+      ...(rest >= 10 && rest < 20
+        ? [{ text: units[rest % 10], kind: "hundreds" as const }, { text: "zehn", kind: "rest" as const }]
+        : rest ? [{ text: underHundred(rest), kind: "rest" as const }] : []),
     ];
   }
   const groups: number[] = [];

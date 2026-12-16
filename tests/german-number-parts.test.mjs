@@ -6,7 +6,10 @@ test("converts all numbers from ten through nineteen to German teen words", () =
   assert.deepEqual(Array.from({ length: 10 }, (_, i) => numberToGerman(i + 10)), [
     "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn",
   ]);
-  assert.deepEqual(numberToGermanParts(15), [{ text: "fünfzehn", kind: "rest" }]);
+  assert.deepEqual(numberToGermanParts(19), [{ text: "neun", kind: "hundreds" }, { text: "zehn", kind: "rest" }]);
+  assert.deepEqual(numberToGermanParts(13), [{ text: "drei", kind: "hundreds" }, { text: "zehn", kind: "rest" }]);
+  assert.equal(numberToGermanParts(19).map((part) => part.text).join(""), "neunzehn");
+
 });
 
 test("renders hundreds in separately colored German morpheme parts", async () => {
