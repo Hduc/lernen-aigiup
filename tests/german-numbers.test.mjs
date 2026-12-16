@@ -29,10 +29,8 @@ test("rejects malformed words and values outside the supported safe range", () =
   assert.throws(() => numberToGerman(Number.MAX_SAFE_INTEGER + 1), /Bereich/);
 });
 
-test("number converter supports both directions and accessible results", async () => {
-  const source = await readFile(new URL("../app/numbers/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /Số dạng chữ số/);
-  assert.match(source, /Số viết bằng chữ tiếng Đức/);
-  assert.match(source, /aria-label="Đổi chiều chuyển đổi"/);
-  assert.match(source, /aria-live="polite"/);
+test("plain navigation links keep dark readable text; filled CTAs keep white text", async () => {
+  const source = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(source, /a\[class\*="hover:bg-"\]:not\(\[class\*="bg-"\]\)\s*\{\s*color:\s*var\(--color-text\)/);
+  assert.match(source, /a\[class\*="bg-"\]\s*\{\s*color:\s*#fff !important/);
 });

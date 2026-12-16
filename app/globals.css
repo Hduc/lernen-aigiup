@@ -21,6 +21,7 @@
 html { background: var(--color-base); scroll-behavior: smooth; }
 body { margin: 0; color: var(--color-text); font-family: var(--font-body); font-size: 1rem; line-height: 1.5rem; }
 a { color: var(--color-link); text-underline-offset: 3px; }
+a[class*="hover:bg-"]:not([class*="bg-"]) { color: var(--color-text); }
 a[class*="bg-"] { color: #fff !important; }
 button, input { font: inherit; }
 button:not([class*="bg-"]):not([class*="border-"]) { color: var(--color-text); }
