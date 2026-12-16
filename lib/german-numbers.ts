@@ -12,7 +12,8 @@ const smallNumbers = new Map<string, number>([
 const scales = ["", "tausend", "Million", "Milliarde", "Billion", "Billiarde"];
 
 function underHundred(value: number): string {
-  if (value < 20) return units[value];
+  if (value < 10) return units[value];
+  if (value < 20) return teens[value - 10];
   const unit = value % 10;
   return `${unit ? `${unit === 1 ? "ein" : units[unit]}und` : ""}${tens[Math.floor(value / 10)]}`;
 }
@@ -25,9 +26,39 @@ function underThousand(value: number): string {
 
 export function numberToGerman(value: number): string {
   if (!Number.isSafeInteger(value)) throw new RangeError("Bitte eine ganze Zahl im sicheren Bereich eingeben.");
-  if (Math.abs(value) > Number.MAX_SAFE_INTEGER) throw new RangeError("Zahl außerhalb des unterstützten Bereichs.");
   if (value < 0) return `minus ${numberToGerman(-value)}`;
   if (value < 1000) return value === 0 ? "null" : underThousand(value);
+  const groups: number[] = [];
+  let remaining = value;
+  while (remaining) { groups.push(remaining % 1000); remaining = Math.floor(remaining / 1000); }
+  if (groups.length > scales.length) throw new RangeError("Zahl außerhalb des unterstützten Bereichs.");
+  const parts: string[] = [];
+  for (let i = groups.length - 1; i >= 0; i--) {
+    const group = groups[i];
+    if (!group) continue;
+    if (i === 0) {
+      const text = underThousand(group);
+      if (groups.length > 1 && groups[1]) parts[parts.length - 1] += text;
+      else parts.push(text);
+    } else if (i === 1) parts.push(`${group === 1 ? "ein" : underThousand(group)}tausend`);
+    else parts.push(`${group === 1 ? "eine" : underThousand(group)} ${scales[i]}${group === 1 ? "" : "en"}`);
+  }
+  return parts.join(" ");
+}
+
+export function numberToGermanParts(value: number): { text: string; kind: "hundreds" | "rest" }[] {
+  if (!Number.isSafeInteger(value)) throw new RangeError("Bitte eine ganze Zahl im sicheren Bereich eingeben.");
+  if (Math.abs(value) > Number.MAX_SAFE_INTEGER) throw new RangeError("Zahl außerhalb des unterstützten Bereichs.");
+  if (value < 0) return [{ text: `minus ${numberToGerman(-value)}`, kind: "rest" }];
+  if (value < 1000) {
+    if (value === 0) return [{ text: "null", kind: "rest" }];
+    const hundreds = Math.floor(value / 100);
+    const rest = value % 100;
+    return [
+      ...(hundreds ? [{ text: `${hundreds === 1 ? "ein" : units[hundreds]}hundert`, kind: "hundreds" as const }] : []),
+      ...(rest ? [{ text: underHundred(rest), kind: "rest" as const }] : []),
+    ];
+  }
   const groups: number[] = [];
   let remaining = value;
   while (remaining) {
@@ -35,19 +66,25 @@ export function numberToGerman(value: number): string {
     remaining = Math.floor(remaining / 1000);
   }
   if (groups.length > scales.length) throw new RangeError("Zahl außerhalb des unterstützten Bereichs.");
-  const parts: string[] = [];
+  const parts: { text: string; kind: "hundreds" | "rest" }[] = [];
   for (let i = groups.length - 1; i >= 0; i--) {
     const group = groups[i];
     if (!group) continue;
     if (i === 0) {
       const low = groups[0];
-      const text = underThousand(low);
-      if (i + 1 < groups.length && groups[i + 1]) parts[parts.length - 1] += text;
-      else parts.push(text);
-    } else if (i === 1) parts.push(`${group === 1 ? "ein" : underThousand(group)}tausend`);
-    else parts.push(`${group === 1 ? "eine" : underThousand(group)} ${scales[i]}${group === 1 ? "" : "en"}`);
+      const hundreds = Math.floor(low / 100);
+      const rest = low % 100;
+      if (i + 1 < groups.length && groups[i + 1]) {
+        if (hundreds) parts[parts.length - 1].text += `${hundreds === 1 ? "ein" : units[hundreds]}hundert`;
+        if (rest) parts[parts.length - 1].text += underHundred(rest);
+      } else if (low < 1000) {
+        if (hundreds) parts.push({ text: `${hundreds === 1 ? "ein" : units[hundreds]}hundert`, kind: "hundreds" });
+        if (rest) parts.push({ text: underHundred(rest), kind: "rest" });
+      }
+    } else if (i === 1) parts.push({ text: `${group === 1 ? "ein" : underThousand(group)}tausend`, kind: "rest" });
+    else parts.push({ text: `${group === 1 ? "eine" : underThousand(group)} ${scales[i]}${group === 1 ? "" : "en"}`, kind: "rest" });
   }
-  return parts.join(" ");
+  return parts;
 }
 
 function parseSubThousand(text: string): number {
